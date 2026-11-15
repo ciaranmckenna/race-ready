@@ -134,3 +134,17 @@ When working as part of the software factory pipeline:
 - Address review comments.
 - Push new commits (do not force-push or amend).
 - Re-request review when done.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`ciaranmckenna/race-ready`), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `docs/GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
