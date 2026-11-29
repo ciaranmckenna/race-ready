@@ -93,10 +93,13 @@ mvn spring-boot:run
 ## Domain Vocabulary
 
 - **ACWR** — Acute:Chronic Workload Ratio. Acute (7-day) load divided by
-  chronic (28-day rolling average). Sweet spot: 0.8–1.3. Danger zone: >1.5.
-- **TRIMP** — Training Impulse. A single number representing session load.
-- **Training Monotony** — Standard deviation of daily load over a window.
-  Low monotony (varied sessions) is healthier.
+  chronic (28-day load as an average weekly load). Zones: Undertrained
+  <0.8, Sweet Spot 0.8–1.3, Caution >1.3 to <1.5, Danger Zone ≥1.5.
+  See `docs/GLOSSARY.md`.
+- **TRIMP** — Training Impulse. One possible source of a session's
+  Training Load.
+- **Training Monotony** — Mean daily load ÷ its standard deviation over
+  7 days. High monotony (similar load every day) is riskier.
 - **Strain** — Weekly load × monotony. High strain + high ACWR = injury risk.
 - **Readiness Score** — Composite of ACWR, strain, HRV, sleep quality,
   and Nightly Recharge.
