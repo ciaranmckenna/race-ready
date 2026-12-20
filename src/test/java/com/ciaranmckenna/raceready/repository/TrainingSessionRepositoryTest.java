@@ -106,4 +106,44 @@ class TrainingSessionRepositoryTest {
         // Then
         assertThat(found).isEmpty();
     }
+
+    @Test
+    @DisplayName("Should update the stored session when a re-synced session has the same external ID")
+    void shouldUpdateExistingSessionWhenExternalIdMatches() {
+        // Given - a stored session, later corrected by the wearable provider
+        TrainingSession stored = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
+        stored.setExternalId("polar-12345");
+        TrainingSession storedSession = repository.save(stored);
+
+        TrainingSession corrected = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 75, 150.0);
+        corrected.setExternalId("polar-12345");
+
+        // When
+        TrainingSession result = repository.upsertByExternalId(corrected);
+
+        // Then - same row updated, no duplicate
+        assertThat(result.getId()).isEqualTo(storedSession.getId());
+        assertThat(repository.findAll()).hasSize(1);
+        assertThat(repository.findByExternalId("polar-12345"))
+                .hasValueSatisfying(session -> {
+                    assertThat(session.getDurationMinutes()).isEqualTo(75);
+                    assertThat(session.getTrainingLoad()).isEqualTo(150.0);
+                });
+    }
+
+    @Test
+    @DisplayName("Should keep both sessions when neither has an external ID")
+    void shouldKeepBothSessionsWhenExternalIdIsNull() {
+        // Given - two manual entries with no external ID
+        TrainingSession first = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
+        TrainingSession second = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 90, 100.0);
+
+        // When
+        TrainingSession savedFirst = repository.upsertByExternalId(first);
+        TrainingSession savedSecond = repository.upsertByExternalId(second);
+
+        // Then
+        assertThat(savedFirst.getId()).isNotEqualTo(savedSecond.getId());
+        assertThat(repository.findAll()).hasSize(2);
+    }
 }
