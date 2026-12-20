@@ -69,7 +69,7 @@ class WorkloadCalculatorTest {
     }
 
     @Test
-    @DisplayName("Should leave ACWR undefined with fewer than 28 days of history")
+    @DisplayName("Should leave ACWR undefined until 28 days have passed since the first session")
     void shouldLeaveAcwrUndefinedWithShortHistory() {
         WorkloadSnapshot snapshot = calculator.calculate(dailySessions(28, 50.0), AS_OF);
 
