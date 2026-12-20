@@ -71,6 +71,12 @@ public class TrainingSession {
     @Column(name = "training_load", nullable = false)
     private double trainingLoad;
 
+    /** Where the training load came from; sources are not converted (ADR 0001). */
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "training_load_source", nullable = false, length = 20)
+    private TrainingLoadSource trainingLoadSource;
+
     /** External ID from the wearable provider (e.g. Polar exercise ID). */
     @Column(name = "external_id", length = 100)
     private String externalId;
@@ -87,11 +93,13 @@ public class TrainingSession {
     protected TrainingSession() {
     }
 
-    public TrainingSession(LocalDate sessionDate, Sport sport, int durationMinutes, double trainingLoad) {
+    public TrainingSession(LocalDate sessionDate, Sport sport, int durationMinutes, double trainingLoad,
+                           TrainingLoadSource trainingLoadSource) {
         this.sessionDate = sessionDate;
         this.sport = sport;
         this.durationMinutes = durationMinutes;
         this.trainingLoad = trainingLoad;
+        this.trainingLoadSource = trainingLoadSource;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
@@ -156,6 +164,14 @@ public class TrainingSession {
 
     public void setTrainingLoad(double trainingLoad) {
         this.trainingLoad = trainingLoad;
+    }
+
+    public TrainingLoadSource getTrainingLoadSource() {
+        return trainingLoadSource;
+    }
+
+    public void setTrainingLoadSource(TrainingLoadSource trainingLoadSource) {
+        this.trainingLoadSource = trainingLoadSource;
     }
 
     public String getExternalId() {
