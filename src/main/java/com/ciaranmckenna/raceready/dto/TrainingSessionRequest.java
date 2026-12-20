@@ -1,6 +1,7 @@
 package com.ciaranmckenna.raceready.dto;
 
 import com.ciaranmckenna.raceready.entity.Sport;
+import com.ciaranmckenna.raceready.entity.TrainingLoadSource;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -30,6 +31,9 @@ public record TrainingSessionRequest(
 
         @Positive(message = "Training load must be positive")
         double trainingLoad,
+
+        @NotNull(message = "Training load source is required")
+        TrainingLoadSource trainingLoadSource,
 
         String externalId
 ) {
