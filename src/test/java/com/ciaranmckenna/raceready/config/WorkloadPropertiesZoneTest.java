@@ -60,6 +60,17 @@ class WorkloadPropertiesZoneTest {
     }
 
     @Test
+    @DisplayName("Should classify the doubles adjacent to each boundary correctly")
+    void shouldClassifyAdjacentDoublesAroundEachBoundary() {
+        assertThat(properties.classify(Math.nextDown(0.8))).isEqualTo(AcwrZone.UNDERTRAINED);
+        assertThat(properties.classify(Math.nextUp(0.8))).isEqualTo(AcwrZone.SWEET_SPOT);
+        assertThat(properties.classify(Math.nextDown(1.3))).isEqualTo(AcwrZone.SWEET_SPOT);
+        assertThat(properties.classify(Math.nextUp(1.3))).isEqualTo(AcwrZone.CAUTION);
+        assertThat(properties.classify(Math.nextDown(1.5))).isEqualTo(AcwrZone.CAUTION);
+        assertThat(properties.classify(Math.nextUp(1.5))).isEqualTo(AcwrZone.DANGER);
+    }
+
+    @Test
     @DisplayName("Should use the configured thresholds rather than fixed values")
     void shouldUseConfiguredThresholds() {
         WorkloadProperties custom = new WorkloadProperties(7, 28, 1.8, 1.4, 0.9);
