@@ -1,5 +1,6 @@
 package com.ciaranmckenna.raceready.config;
 
+import com.ciaranmckenna.raceready.entity.AcwrZone;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -42,5 +43,30 @@ public record WorkloadProperties(
                     "sweetSpotUpper (%.2f) must be less than dangerZoneThreshold (%.2f)"
                             .formatted(sweetSpotUpper, dangerZoneThreshold));
         }
+    }
+
+    /**
+     * Classifies an acute:chronic workload ratio into exactly one zone.
+     *
+     * @param acuteChronicWorkloadRatio the ratio to classify
+     * @return the zone the ratio falls into
+     * @throws IllegalArgumentException if the ratio is negative or not a number
+     */
+    public AcwrZone classify(double acuteChronicWorkloadRatio) {
+        if (Double.isNaN(acuteChronicWorkloadRatio) || acuteChronicWorkloadRatio < 0) {
+            throw new IllegalArgumentException(
+                    "acuteChronicWorkloadRatio must be a non-negative number, got: "
+                            + acuteChronicWorkloadRatio);
+        }
+        if (acuteChronicWorkloadRatio < sweetSpotLower) {
+            return AcwrZone.UNDERTRAINED;
+        }
+        if (acuteChronicWorkloadRatio <= sweetSpotUpper) {
+            return AcwrZone.SWEET_SPOT;
+        }
+        if (acuteChronicWorkloadRatio < dangerZoneThreshold) {
+            return AcwrZone.CAUTION;
+        }
+        return AcwrZone.DANGER;
     }
 }
