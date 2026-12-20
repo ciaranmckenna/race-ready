@@ -48,11 +48,12 @@ race-ready:
     acute-window-days: 7
     # Chronic window in days (typically 28)
     chronic-window-days: 28
-    # Acute:chronic ratio danger zone threshold
+    # Danger Zone starts here (inclusive): ratios of 1.5 or above.
+    # Ratios above sweet-spot-upper and below this value are Caution Zone.
     danger-zone-threshold: 1.5
-    # Acute:chronic ratio sweet spot upper bound
+    # Sweet Spot upper bound (inclusive): 1.3 is still Sweet Spot
     sweet-spot-upper: 1.3
-    # Acute:chronic ratio sweet spot lower bound
+    # Sweet Spot lower bound (inclusive): below this is Undertrained
     sweet-spot-lower: 0.8
 
 ---
