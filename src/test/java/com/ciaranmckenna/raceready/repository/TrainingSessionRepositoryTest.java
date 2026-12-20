@@ -111,22 +111,30 @@ class TrainingSessionRepositoryTest {
     @DisplayName("Should update the stored session when a re-synced session has the same external ID")
     void shouldUpdateExistingSessionWhenExternalIdMatches() {
         // Given - a stored session, later corrected by the wearable provider
-        TrainingSession stored = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
-        stored.setExternalId("polar-12345");
-        TrainingSession storedSession = repository.save(stored);
+        TrainingSession unsaved = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
+        unsaved.setExternalId("polar-12345");
+        TrainingSession persisted = repository.save(unsaved);
 
-        TrainingSession corrected = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 75, 150.0);
+        TrainingSession corrected = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 75, 150.0);
         corrected.setExternalId("polar-12345");
+        corrected.setAverageHeartRate(140);
+        corrected.setMaxHeartRate(170);
+        corrected.setDistanceMetres(20000);
 
         // When
         TrainingSession result = repository.upsertByExternalId(corrected);
 
         // Then - same row updated, no duplicate
-        assertThat(result.getId()).isEqualTo(storedSession.getId());
+        assertThat(result.getId()).isEqualTo(persisted.getId());
         assertThat(repository.findAll()).hasSize(1);
         assertThat(repository.findByExternalId("polar-12345"))
                 .hasValueSatisfying(session -> {
+                    assertThat(session.getSessionDate()).isEqualTo(LocalDate.of(2025, 1, 16));
+                    assertThat(session.getSport()).isEqualTo(Sport.CYCLING);
                     assertThat(session.getDurationMinutes()).isEqualTo(75);
+                    assertThat(session.getAverageHeartRate()).isEqualTo(140);
+                    assertThat(session.getMaxHeartRate()).isEqualTo(170);
+                    assertThat(session.getDistanceMetres()).isEqualTo(20000);
                     assertThat(session.getTrainingLoad()).isEqualTo(150.0);
                 });
     }

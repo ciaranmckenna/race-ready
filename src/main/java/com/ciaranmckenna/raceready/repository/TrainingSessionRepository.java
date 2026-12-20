@@ -3,6 +3,7 @@ package com.ciaranmckenna.raceready.repository;
 import com.ciaranmckenna.raceready.entity.TrainingSession;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -45,6 +46,7 @@ public interface TrainingSessionRepository extends JpaRepository<TrainingSession
      * @param incoming the session received from the wearable provider
      * @return the persisted session
      */
+    @Transactional
     default TrainingSession upsertByExternalId(TrainingSession incoming) {
         if (incoming.getExternalId() == null) {
             return save(incoming);
