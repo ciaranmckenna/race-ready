@@ -16,7 +16,7 @@ Terms used across code, documentation, and agent instructions.
 | **Sweet Spot** | ACWR from 0.8 up to and including 1.3. The athlete is progressing safely. | Blanch & Gabbett (2016) |
 | **Caution Zone** | ACWR above 1.3 and below 1.5. Load is rising faster than conditioning. | Race Ready (derived) |
 | **Danger Zone** | ACWR of 1.5 or above. The athlete has spiked training load relative to what they are conditioned for. Injury risk is elevated. | Blanch & Gabbett (2016) |
-| **Training Monotony** | Mean Daily Load divided by its standard deviation over 7 days. High monotony (similar load every day) is associated with higher injury risk. Undefined when the standard deviation is 0, for example seven identical days. | Foster (1998) |
+| **Training Monotony** | Mean Daily Load divided by its population standard deviation over the acute window (default: 7 days), with rest days counting as 0. High monotony (similar load every day) is associated with higher injury risk. Undefined when the standard deviation is 0, for example seven identical days. | Foster (1998) |
 | **Strain** | Acute Load × Training Monotony. Shown as context beside the Injury-Risk Flag; it has no threshold of its own yet. | Foster (1998) |
 | **Injury-Risk Flag** | Raised when ACWR is in the Danger Zone. | Race Ready (derived) |
 

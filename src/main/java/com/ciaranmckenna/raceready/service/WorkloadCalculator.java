@@ -6,12 +6,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 
 /**
- * Calculates Daily Load, Acute Load, Chronic Load and ACWR as defined in
- * {@code docs/GLOSSARY.md}. A pure calculation with no persistence.
+ * Calculates Daily Load, Acute Load, Chronic Load, ACWR, Training Monotony and
+ * Strain as defined in {@code docs/GLOSSARY.md}. A pure calculation with no persistence.
  */
 public class WorkloadCalculator {
 
@@ -66,7 +67,10 @@ public class WorkloadCalculator {
                 ? Optional.of(acuteChronicWorkloadRatio(sessions, asOf))
                 : Optional.empty();
 
-        return new WorkloadSnapshot(dailyLoad, acuteLoad, chronicLoad, ratio);
+        Optional<Double> monotony = trainingMonotony(sessions, asOf);
+        Optional<Double> strain = monotony.map(value -> acuteLoad * value);
+
+        return new WorkloadSnapshot(dailyLoad, acuteLoad, chronicLoad, ratio, monotony, strain);
     }
 
     /**
@@ -83,6 +87,34 @@ public class WorkloadCalculator {
                 .divide(chronicSum.multiply(BigDecimal.valueOf(properties.acuteWindowDays())),
                         ACWR_DECIMAL_PLACES, RoundingMode.HALF_UP)
                 .doubleValue();
+    }
+
+    /**
+     * Mean Daily Load over the acute window divided by its population standard
+     * deviation. Daily Loads are summed in decimal arithmetic so that identical
+     * days compare as equal and are not given a huge Monotony.
+     */
+    private Optional<Double> trainingMonotony(final Collection<SessionLoad> sessions, final LocalDate asOf) {
+        BigDecimal[] dailyLoads = new BigDecimal[properties.acuteWindowDays()];
+        Arrays.fill(dailyLoads, BigDecimal.ZERO);
+        for (SessionLoad session : sessions) {
+            long daysAgo = ChronoUnit.DAYS.between(session.localStartDate(), asOf);
+            if (daysAgo >= 0 && daysAgo < dailyLoads.length) {
+                int day = (int) daysAgo;
+                dailyLoads[day] = dailyLoads[day].add(BigDecimal.valueOf(session.trainingLoad()));
+            }
+        }
+
+        if (Arrays.stream(dailyLoads).allMatch(load -> load.compareTo(dailyLoads[0]) == 0)) {
+            return Optional.empty();
+        }
+
+        double mean = Arrays.stream(dailyLoads).mapToDouble(BigDecimal::doubleValue).average().orElseThrow();
+        double variance = Arrays.stream(dailyLoads)
+                .mapToDouble(load -> Math.pow(load.doubleValue() - mean, 2))
+                .average()
+                .orElseThrow();
+        return Optional.of(mean / Math.sqrt(variance));
     }
 
     private static BigDecimal sumOverWindow(final Collection<SessionLoad> sessions,
