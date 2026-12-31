@@ -129,11 +129,11 @@ class TrainingSessionRepositoryTest {
     @DisplayName("Should update the stored session when a re-synced session has the same external ID")
     void shouldUpdateExistingSessionWhenExternalIdMatches() {
         // Given - a stored session, later corrected by the wearable provider
-        TrainingSession unsaved = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
+        TrainingSession unsaved = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0, TrainingLoadSource.TRIMP);
         unsaved.setExternalId("polar-12345");
         TrainingSession persisted = repository.save(unsaved);
 
-        TrainingSession corrected = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 75, 150.0);
+        TrainingSession corrected = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 75, 150.0, TrainingLoadSource.TRIMP);
         corrected.setExternalId("polar-12345");
         corrected.setAverageHeartRate(140);
         corrected.setMaxHeartRate(170);
@@ -158,11 +158,36 @@ class TrainingSessionRepositoryTest {
     }
 
     @Test
+    @DisplayName("Should update the Training Load source when a re-synced session has a new source")
+    void shouldUpdateTrainingLoadSourceWhenResynced() {
+        // Given - a session first stored with an estimated load
+        TrainingSession estimated = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 300.0,
+                TrainingLoadSource.RPE_ESTIMATE);
+        estimated.setExternalId("polar-67890");
+        repository.save(estimated);
+
+        TrainingSession resynced = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 110.0,
+                TrainingLoadSource.CARDIO_LOAD);
+        resynced.setExternalId("polar-67890");
+
+        // When
+        repository.upsertByExternalId(resynced);
+        repository.flush();
+
+        // Then - the load and its source change together
+        assertThat(repository.findByExternalId("polar-67890"))
+                .hasValueSatisfying(session -> {
+                    assertThat(session.getTrainingLoad()).isEqualTo(110.0);
+                    assertThat(session.getTrainingLoadSource()).isEqualTo(TrainingLoadSource.CARDIO_LOAD);
+                });
+    }
+
+    @Test
     @DisplayName("Should keep both sessions when neither has an external ID")
     void shouldKeepBothSessionsWhenExternalIdIsNull() {
         // Given - two manual entries with no external ID
-        TrainingSession first = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0);
-        TrainingSession second = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 90, 100.0);
+        TrainingSession first = new TrainingSession(LocalDate.of(2025, 1, 15), Sport.RUNNING, 60, 120.0, TrainingLoadSource.TRIMP);
+        TrainingSession second = new TrainingSession(LocalDate.of(2025, 1, 16), Sport.CYCLING, 90, 100.0, TrainingLoadSource.TRIMP);
 
         // When
         TrainingSession savedFirst = repository.upsertByExternalId(first);
