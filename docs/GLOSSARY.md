@@ -11,7 +11,7 @@ Terms used across code, documentation, and agent instructions.
 | **Daily Load** | The sum of Training Load across all sessions that started on one calendar day in the athlete's local time. A session is never split across midnight. A day with no sessions has a Daily Load of 0. | Race Ready (derived) |
 | **Acute Load** | Sum of Daily Load over the acute window (default: 7 days), in weekly-load units. Represents recent training stress. | Hulin et al. (2014) |
 | **Chronic Load** | Sum of Daily Load over the chronic window (default: 28 days) divided by the number of weeks in the window, in weekly-load units. Represents fitness / training capacity. | Hulin et al. (2014) |
-| **ACWR** | Acute:Chronic Workload Ratio. `acuteLoad / chronicLoad`. A steady athlete scores about 1.0. Undefined until 28 days have passed since the first recorded session. The primary injury-risk indicator. | Hulin et al. (2014) |
+| **ACWR** | Acute:Chronic Workload Ratio. `acuteLoad / chronicLoad`. A steady athlete scores about 1.0. Rounded half up to 2 decimal places, and the zones apply to the rounded value: 1.304 is 1.30 (Sweet Spot), 1.305 is 1.31 (Caution Zone). Undefined until 28 days have passed since the first recorded session. The primary injury-risk indicator. | Hulin et al. (2014) |
 | **Undertrained** | ACWR below 0.8. The athlete is training less than they are conditioned for. | Blanch & Gabbett (2016) |
 | **Sweet Spot** | ACWR from 0.8 up to and including 1.3. The athlete is progressing safely. | Blanch & Gabbett (2016) |
 | **Caution Zone** | ACWR above 1.3 and below 1.5. Load is rising faster than conditioning. | Race Ready (derived) |
