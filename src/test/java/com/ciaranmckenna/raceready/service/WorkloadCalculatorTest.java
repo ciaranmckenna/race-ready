@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * Unit tests for {@link WorkloadCalculator}. Pure unit tests with no Spring
@@ -152,5 +153,69 @@ class WorkloadCalculatorTest {
         sessions.add(new SessionLoad(AS_OF.plusDays(1), 999.0));
 
         assertThat(calculator.calculate(sessions, AS_OF).acuteLoad()).isEqualTo(350.0);
+    }
+
+    /** One session per day, the first load falling on {@code AS_OF}. */
+    private static List<SessionLoad> week(double... loads) {
+        List<SessionLoad> sessions = new ArrayList<>();
+        for (int offset = 0; offset < loads.length; offset++) {
+            sessions.add(new SessionLoad(AS_OF.minusDays(offset), loads[offset]));
+        }
+        return sessions;
+    }
+
+    @Test
+    @DisplayName("Should give Training Monotony as mean Daily Load over its standard deviation")
+    void shouldCalculateTrainingMonotonyAndStrain() {
+        // Rest days count as 0: mean 400/7, population standard deviation 49.49.
+        WorkloadSnapshot snapshot = calculator.calculate(week(100, 0, 100, 0, 100, 0, 100), AS_OF);
+
+        double expectedMonotony = 2 / Math.sqrt(3);
+        assertThat(snapshot.trainingMonotony().orElseThrow())
+                .isCloseTo(expectedMonotony, within(1e-12));
+        assertThat(snapshot.strain().orElseThrow())
+                .isCloseTo(400 * expectedMonotony, within(1e-9));
+    }
+
+    @Test
+    @DisplayName("Should give lower Training Monotony for varied loads than for similar loads")
+    void shouldGiveLowerMonotonyForVariedLoads() {
+        double varied = calculator.calculate(week(120, 0, 90, 20, 150, 0, 40), AS_OF)
+                .trainingMonotony().orElseThrow();
+        double similar = calculator.calculate(week(60, 61, 59, 60, 62, 58, 60), AS_OF)
+                .trainingMonotony().orElseThrow();
+
+        assertThat(varied).isLessThan(similar);
+    }
+
+    @Test
+    @DisplayName("Should leave Monotony and Strain undefined for seven identical days")
+    void shouldLeaveMonotonyUndefinedForIdenticalDays() {
+        WorkloadSnapshot snapshot = calculator.calculate(week(50, 50, 50, 50, 50, 50, 50), AS_OF);
+
+        assertThat(snapshot.trainingMonotony()).isEmpty();
+        assertThat(snapshot.strain()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should treat days as identical despite binary floating-point error")
+    void shouldIgnoreFloatingPointErrorBetweenIdenticalDays() {
+        List<SessionLoad> sessions = week(0.3, 0.3, 0.3, 0.3, 0.3, 0.3);
+        sessions.add(new SessionLoad(AS_OF.minusDays(6), 0.1));
+        sessions.add(new SessionLoad(AS_OF.minusDays(6), 0.2));
+
+        WorkloadSnapshot snapshot = calculator.calculate(sessions, AS_OF);
+
+        assertThat(snapshot.trainingMonotony()).isEmpty();
+        assertThat(snapshot.strain()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Should leave Monotony and Strain undefined when there are no sessions")
+    void shouldLeaveMonotonyUndefinedWithNoSessions() {
+        WorkloadSnapshot snapshot = calculator.calculate(List.of(), AS_OF);
+
+        assertThat(snapshot.trainingMonotony()).isEmpty();
+        assertThat(snapshot.strain()).isEmpty();
     }
 }
