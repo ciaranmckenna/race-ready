@@ -2,6 +2,9 @@
 
 Agent instructions for working on the Race Ready codebase.
 
+GitHub Issues holds the tickets. Use Beads (`bd`), not Markdown lists, to track
+work while implementing them. Run `bd quickstart` to see how.
+
 ## Project Overview
 
 Training Load & Readiness Coach for endurance athletes. Ingests wearable
@@ -152,7 +155,7 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: `docs/GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:cdcea925 -->
+<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:6ffdf896 -->
 ## Beads Issue Tracker
 
 This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
@@ -196,6 +199,7 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
    # Team-maintainer opt-in only, unless current instructions forbid it:
    git pull --rebase
+   bd dolt push
    git push
    git status
    ```
