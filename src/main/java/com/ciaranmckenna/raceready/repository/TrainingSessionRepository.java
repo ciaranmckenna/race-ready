@@ -60,6 +60,7 @@ public interface TrainingSessionRepository extends JpaRepository<TrainingSession
                     stored.setMaxHeartRate(incoming.getMaxHeartRate());
                     stored.setDistanceMetres(incoming.getDistanceMetres());
                     stored.setTrainingLoad(incoming.getTrainingLoad());
+                    stored.setTrainingLoadSource(incoming.getTrainingLoadSource());
                     stored.setUpdatedAt(LocalDateTime.now());
                     return save(stored);
                 })
