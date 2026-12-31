@@ -22,3 +22,7 @@ Thumbs.db
 *.db
 *.mv.db
 *.trace.db
+
+# Claude Code local state
+.claude/worktrees/
+.claude/settings.local.json
