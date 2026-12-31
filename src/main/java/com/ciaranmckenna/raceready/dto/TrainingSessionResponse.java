@@ -1,6 +1,7 @@
 package com.ciaranmckenna.raceready.dto;
 
 import com.ciaranmckenna.raceready.entity.Sport;
+import com.ciaranmckenna.raceready.entity.TrainingLoadSource;
 
 import java.time.LocalDate;
 
@@ -20,6 +21,7 @@ public record TrainingSessionResponse(
         Integer maxHeartRate,
         Integer distanceMetres,
         double trainingLoad,
+        TrainingLoadSource trainingLoadSource,
         String externalId
 ) {
 }
