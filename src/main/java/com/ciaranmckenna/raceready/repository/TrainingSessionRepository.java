@@ -30,6 +30,14 @@ public interface TrainingSessionRepository extends JpaRepository<TrainingSession
     List<TrainingSession> findBySessionDateBetweenOrderBySessionDateAsc(LocalDate start, LocalDate end);
 
     /**
+     * Finds all sessions up to and including a date.
+     *
+     * @param end the last date (inclusive)
+     * @return the sessions, in no particular order
+     */
+    List<TrainingSession> findBySessionDateLessThanEqual(LocalDate end);
+
+    /**
      * Finds a session by its external provider ID.
      * Used for deduplication during wearable data sync.
      *
