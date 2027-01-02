@@ -17,7 +17,9 @@ strain, and a daily readiness score, then flags injury-risk spikes.
 - **Spring Boot 3.4.1** (web, data-jpa, validation, actuator)
 - **Maven** (build and dependency management)
 - **Flyway** (database migrations in `src/main/resources/db/migration/`)
-- **H2** (in-memory for local dev and tests)
+- **H2** (a database file for local runs, at `~/.race-ready/raceready.mv.db`
+  unless `RACE_READY_DATABASE_PATH` says otherwise; in-memory for tests and the
+  `test` profile). The server listens on `127.0.0.1` only by default.
 - **Springdoc OpenAPI 2.7.0** (API docs at `/swagger-ui.html`)
 - **JUnit 5 + AssertJ** (testing)
 
@@ -90,6 +92,8 @@ mvn spring-boot:run
 
 - Flyway migrations live in `src/main/resources/db/migration/`.
 - Naming convention: `V{number}__{description}.sql` (double underscore).
+- Local data now outlives a restart, so never edit a migration that has been
+  applied — add a new one.
 - JPA is set to `validate` — Hibernate checks the schema but never
   modifies it. All schema changes go through Flyway.
 

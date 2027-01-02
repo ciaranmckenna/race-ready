@@ -13,6 +13,13 @@ This project uses **bd** (beads) for issue tracking. Run `bd prime` for full wor
 > source of truth; don't `bd import` during normal operation; don't
 > reach for third-party Dolt hosting before trying the default).
 
+## Application Database
+
+Local runs keep data in an H2 file outside the repository
+(`~/.race-ready/raceready.mv.db`, override with `RACE_READY_DATABASE_PATH`);
+tests use in-memory H2. Never commit a database file: it will hold an access
+token. See `CLAUDE.md`.
+
 ## Quick Reference
 
 ```bash

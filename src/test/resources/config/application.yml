@@ -1,0 +1,4 @@
+# Loaded on top of the main application.yml: tests never touch the database file
+spring:
+  datasource:
+    url: jdbc:h2:mem:raceready
