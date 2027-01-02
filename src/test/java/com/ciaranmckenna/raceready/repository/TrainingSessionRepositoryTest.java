@@ -197,4 +197,18 @@ class TrainingSessionRepositoryTest {
         assertThat(savedFirst.getId()).isNotEqualTo(savedSecond.getId());
         assertThat(repository.findAll()).hasSize(2);
     }
+
+    @Test
+    @DisplayName("Should find sessions up to and including a date")
+    void shouldFindSessionsUpToDate() {
+        LocalDate date = LocalDate.of(2025, 2, 10);
+        for (int offset = -1; offset <= 1; offset++) {
+            repository.save(new TrainingSession(
+                    date.plusDays(offset), Sport.RUNNING, 60, 100.0, TrainingLoadSource.TRIMP));
+        }
+
+        assertThat(repository.findBySessionDateLessThanEqual(date))
+                .extracting(TrainingSession::getSessionDate)
+                .containsExactlyInAnyOrder(date.minusDays(1), date);
+    }
 }
