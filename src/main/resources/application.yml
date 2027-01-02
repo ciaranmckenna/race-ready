@@ -1,10 +1,14 @@
+# No authentication and the H2 console is enabled, so accept local connections only
+server:
+  address: 127.0.0.1
+
 spring:
   application:
     name: race-ready
 
-  # Default profile uses H2 for local development
+  # Local runs keep data in an H2 database file (race-ready.database.path)
   datasource:
-    url: jdbc:h2:mem:raceready
+    url: jdbc:h2:file:${race-ready.database.path}
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -43,6 +47,11 @@ springdoc:
 
 # Application-specific configuration
 race-ready:
+  database:
+    # H2 adds the .mv.db suffix. Must be absolute (or start with ~), and should stay
+    # outside the repository: the file holds personal data.
+    # Override with RACE_READY_DATABASE_PATH.
+    path: ${user.home}/.race-ready/raceready
   workload:
     # Acute window in days (typically 7)
     acute-window-days: 7
@@ -62,6 +71,9 @@ spring:
   config:
     activate:
       on-profile: test
+
+  datasource:
+    url: jdbc:h2:mem:raceready
 
   jpa:
     show-sql: true
